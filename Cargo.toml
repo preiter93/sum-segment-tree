@@ -1,0 +1,22 @@
+[package]
+name = "sum-segment-tree"
+version = "0.1.0"
+edition = "2024"
+description = "A fixed-capacity sum-segment tree for weighted sampling and prioritized experience replay."
+license = "MIT OR Apache-2.0"
+keywords = ["sum-tree", "segment-tree", "prioritized-replay", "q-learning"]
+categories = ["data-structures", "algorithms", "science"]
+repository = "https://github.com/preiter93/sum-segment-tree"
+
+[dependencies]
+
+[lib]
+bench = false
+
+[dev-dependencies]
+rstest = "0.23"
+criterion = "0.5"
+
+[[bench]]
+name = "sum_tree"
+harness = false
