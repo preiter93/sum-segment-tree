@@ -51,7 +51,7 @@ fn bench_get(c: &mut Criterion) {
         group.bench_with_input(BenchmarkId::from_parameter(size), &size, |b, &_size| {
             let mut k = 0.0f32;
             b.iter(|| {
-                k = (k + 0.61803398) % 1.0;
+                k = (k + 0.618_034) % 1.0;
                 tree.get(black_box(k * total))
             });
         });

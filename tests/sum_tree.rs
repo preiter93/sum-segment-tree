@@ -5,10 +5,11 @@ use sum_segment_tree::SumTree;
 #[case(0, 1)]
 #[case(1, 1)]
 #[case(2, 2)]
-#[case(5, 8)]
+#[case(5, 5)]
 #[case(8, 8)]
-#[case(1000, 1024)]
-fn capacity_rounds_up_to_power_of_two(#[case] requested: usize, #[case] expected: usize) {
+#[case(1000, 1000)]
+#[case(20_000, 20_000)]
+fn capacity_is_exact(#[case] requested: usize, #[case] expected: usize) {
     let tree = SumTree::new(requested);
     assert_eq!(tree.capacity(), expected);
     assert!(tree.is_empty());
@@ -30,7 +31,7 @@ fn total_is_the_sum_of_priorities(#[case] priorities: &[f32], #[case] expected: 
 }
 
 // Leaves [5, 1, 1, 3] give cumulative intervals 0..5, 5..6, 6..7, 7..10.
-// Boundaries fall to the earlier leaf because descent uses `<=`.
+// Boundaries fall to the earlier leaf.
 #[rstest]
 #[case(0.0, 0)]
 #[case(2.5, 0)]
@@ -71,6 +72,32 @@ fn rebuild_keeps_sums_consistent() {
     assert_eq!(tree.total(), 1.0 + 9.0 + 3.0 + 4.0 + 5.0);
     assert_eq!(tree.get(0.5).unwrap().0, 0);
     assert_eq!(tree.get(5.0).unwrap().0, 1);
+}
+
+#[rstest]
+#[case(3)]
+#[case(5)]
+#[case(1000)]
+#[case(20_000)]
+fn non_power_of_two_capacity_keeps_indices_in_range(#[case] capacity: usize) {
+    let mut tree = SumTree::new(capacity);
+    assert_eq!(tree.capacity(), capacity);
+
+    // A side buffer sized to capacity must never be indexed out of bounds.
+    let mut data = vec![0u32; tree.capacity()];
+    for k in 0..capacity {
+        let index = tree.push((k % 7) as f32 + 1.0);
+        assert!(index < capacity);
+        data[index] = k as u32;
+    }
+
+    let total = tree.total();
+    for step in 0..1000 {
+        let s = (step as f32 + 0.5) / 1000.0 * total;
+        let (index, _) = tree.get(s).unwrap();
+        assert!(index < tree.len());
+        let _ = data[index];
+    }
 }
 
 #[test]

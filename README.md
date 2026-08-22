@@ -10,7 +10,7 @@ are a ring buffer: once the tree is full, the oldest leaf is overwritten.
 
 ## API
 
-- `new(capacity)`: capacity is rounded up to a power of two.
+- `new(capacity)`: holds exactly `capacity` leaves (padded to a power of two internally).
 - `push(priority)`: write a priority at the next slot, return its leaf index.
 - `update(index, priority)`: change a priority in place and fix the sums.
 - `total()`: sum of all priorities.
